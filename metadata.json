@@ -1,0 +1,5 @@
+{
+  "name": "Student Grade Portal",
+  "description": "A secure portal for college students to access their grades and personalized feedback using their ID number.",
+  "requestFramePermissions": []
+}
