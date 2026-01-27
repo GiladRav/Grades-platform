@@ -6,25 +6,39 @@ export const parseCSV = (): StudentRecord[] => {
   const lines = RAW_CSV_DATA.split('\n');
   const result: StudentRecord[] = [];
   
-  // Skip header
+  // Skip header line
   for (let i = 1; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line.trim()) continue;
+    const line = lines[i].trim();
+    if (!line) continue;
 
-    // Handle CSV quoting for fields with commas
-    const regex = /(".*?"|[^,]+)(?=\s*,|\s*$)/g;
-    const matches = line.match(regex);
+    const parts: string[] = [];
+    let currentPart = '';
+    let inQuotes = false;
     
-    if (matches && matches.length >= 6) {
-      const record: StudentRecord = {
-        id: matches[0].trim(),
-        lastName: matches[1].replace(/"/g, '').trim(),
-        firstName: matches[2].replace(/"/g, '').trim(),
-        grade: parseInt(matches[3].trim(), 10),
-        summary: matches[4].replace(/"/g, '').trim(),
-        feedback: matches[5].replace(/"/g, '').trim(),
-      };
-      result.push(record);
+    // Manual CSV parsing to handle commas inside quotes correctly
+    for (let charIndex = 0; charIndex < line.length; charIndex++) {
+      const char = line[charIndex];
+      if (char === '"') {
+        inQuotes = !inQuotes;
+      } else if (char === ',' && !inQuotes) {
+        parts.push(currentPart);
+        currentPart = '';
+      } else {
+        currentPart += char;
+      }
+    }
+    parts.push(currentPart); // Push last part
+
+    // Ensure we have at least ID, LastName, FirstName, Grade, Summary, Feedback
+    if (parts.length >= 6) {
+      result.push({
+        id: parts[0].trim(),
+        lastName: parts[1].trim(),
+        firstName: parts[2].trim(),
+        grade: parseInt(parts[3].trim(), 10) || 0,
+        summary: parts[4].replace(/^"|"$/g, '').trim(),
+        feedback: parts[5].replace(/^"|"$/g, '').trim(),
+      });
     }
   }
   return result;
@@ -33,4 +47,8 @@ export const parseCSV = (): StudentRecord[] => {
 export const findStudentById = (id: string): StudentRecord | null => {
   const students = parseCSV();
   return students.find(s => s.id === id) || null;
+};
+
+export const getAllStudents = (): StudentRecord[] => {
+  return parseCSV();
 };

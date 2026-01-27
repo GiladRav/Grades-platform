@@ -10,6 +10,7 @@ export interface StudentRecord {
 
 export interface AppState {
   isLoggedIn: boolean;
+  isAdmin: boolean;
   currentUser: StudentRecord | null;
   error: string | null;
 }
